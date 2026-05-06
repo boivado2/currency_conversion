@@ -1,18 +1,32 @@
 const { throwAppError, ERROR_CODE } = require('@app-core/errors');
 
-function parse(spec) {
+type ConversionPayload = {
+  fromCurrency?: unknown;
+  from_currency?: unknown;
+  toCurrency?: unknown;
+  to_currency?: unknown;
+  amount?: unknown;
+};
+
+type ValidatedConversionPayload = {
+  fromCurrency: string;
+  toCurrency: string;
+  amount: number;
+};
+
+function parse(spec: string): string {
   return spec;
 }
 
-function validateCurrencyCode(value, fieldName) {
+function validateCurrencyCode(value: unknown, fieldName: string): string {
   if (typeof value !== 'string' || !/^[A-Za-z]{3}$/.test(value)) {
     throwAppError(`${fieldName} must be a valid 3-letter currency code`, ERROR_CODE.VALIDATIONERR);
   }
 
-  return value.toUpperCase();
+  return String(value).toUpperCase();
 }
 
-function validateAmount(value) {
+function validateAmount(value: unknown): number {
   const amount = Number(value);
 
   if (!Number.isFinite(amount) || amount <= 0) {
@@ -22,7 +36,7 @@ function validateAmount(value) {
   return amount;
 }
 
-function validateConversionPayload(payload) {
+function validateConversionPayload(payload: ConversionPayload): ValidatedConversionPayload {
   const fromCurrency = payload.fromCurrency || payload.from_currency;
   const toCurrency = payload.toCurrency || payload.to_currency;
 
@@ -33,7 +47,7 @@ function validateConversionPayload(payload) {
   };
 }
 
-function validate(payload, spec) {
+function validate(payload: ConversionPayload, spec: string): ValidatedConversionPayload | ConversionPayload {
   if (spec === 'conversion-payload') {
     return validateConversionPayload(payload);
   }
@@ -45,3 +59,5 @@ module.exports = {
   parse,
   validate,
 };
+
+export {};

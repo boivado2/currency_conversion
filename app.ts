@@ -1,13 +1,13 @@
 require('module-alias/register');
 require('dotenv').config();
+export {};
+const path = require('node:path');
 
 const { createServer, registerControllers } = require('@app-core/server');
 const { connectDatabase } = require('@app-core/database');
 const { appLogger } = require('@app-core/logger');
 
-const CONTROLLER_CONFIGS = [{ path: './controllers/conversions/' }];
-
-console.log('Starting Currency Conversion API...', process.env.MONGODB_URI);
+const CONTROLLER_CONFIGS = [{ path: path.join(__dirname, 'controllers/conversions') }];
 
 async function startApp() {
   await connectDatabase(process.env.MONGODB_URI);
@@ -22,7 +22,7 @@ async function startApp() {
 }
 
 if (require.main === module) {
-  startApp().catch((error) => {
+  startApp().catch((error: Error) => {
     appLogger.error('Application failed to start', error);
     process.exit(1);
   });

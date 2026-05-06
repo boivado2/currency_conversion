@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+import type { InferSchemaType } from 'mongoose';
 
 const conversionSchema = new mongoose.Schema(
   {
@@ -38,5 +39,7 @@ const conversionSchema = new mongoose.Schema(
     timestamps: true,
   }
 );
+
+export type Conversion = InferSchemaType<typeof conversionSchema>;
 
 module.exports = mongoose.model('Conversion', conversionSchema);

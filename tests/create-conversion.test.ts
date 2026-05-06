@@ -1,11 +1,12 @@
 require('./helpers/register-core-alias');
+export {};
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const createConversionService = require('../services/conversions/create-conversion');
 
 test('createConversion converts and stores a successful request', async () => {
   const createdAt = new Date('2026-05-04T10:30:00.000Z');
-  const savedRecords = [];
+  const savedRecords: Record<string, unknown>[] = [];
 
   const createConversion = createConversionService.build({
     ratesProxy: async () => [
@@ -15,7 +16,7 @@ test('createConversion converts and stores a successful request', async () => {
       },
     ],
     repository: {
-      async createConversion(data) {
+      async createConversion(data: Record<string, unknown>) {
         savedRecords.push(data);
         return {
           ...data,

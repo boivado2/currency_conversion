@@ -1,11 +1,11 @@
 # Currency Conversion API
 
-Small Node.js backend for the Payfonte assessment. It accepts a conversion request, fetches the target currency exchange rate, calculates the converted amount, saves the transaction, and returns a structured response.
+Small TypeScript/Node.js backend for the Payfonte assessment. It accepts a conversion request, fetches the target currency exchange rate, calculates the converted amount, saves the transaction, and returns a structured response.
 
 ## Project Shape
 
 ```text
-app.js
+app.ts
 core/
   database/
   errors/
@@ -32,13 +32,15 @@ Client Request -> Server Function -> Middleware -> Controller Handler -> Service
 
 ## Setup
 
-```bash
+```powershell
 npm install
 Copy-Item .env.example .env
 npm start
 ```
 
 The server runs on `http://localhost:8811` by default.
+
+`npm start` compiles the TypeScript source into `dist/` before running the compiled app.
 
 ## Environment
 
@@ -86,4 +88,4 @@ The service accepts both camelCase and snake_case request keys, but returns the 
 npm test
 ```
 
-The included test covers the conversion service with mocked exchange-rate and repository dependencies.
+The included test compiles the TypeScript project and then tests the conversion service with mocked exchange-rate and repository dependencies.

@@ -2,12 +2,13 @@
   "name": "conversion-api",
   "version": "1.0.0",
   "description": "Payfonte backend assessment: currency conversion API.",
-  "main": "app.js",
+  "main": "dist/app.js",
   "type": "commonjs",
   "scripts": {
-    "start": "node app.js",
-    "dev": "nodemon app.js",
-    "test": "node --test"
+    "build": "tsc",
+    "start": "npm run build && node dist/app.js",
+    "dev": "nodemon --watch . --ext ts,json --ignore dist --exec \"npm run build && node dist/app.js\"",
+    "test": "npm run build && node --test \"dist/tests/**/*.test.js\""
   },
   "keywords": [
     "currency",
@@ -25,9 +26,13 @@
     "mongoose": "^8.9.5"
   },
   "devDependencies": {
-    "nodemon": "^3.1.9"
+    "@types/express": "^4.17.21",
+    "@types/module-alias": "^2.0.4",
+    "@types/node": "^22.10.7",
+    "nodemon": "^3.1.9",
+    "typescript": "^5.7.3"
   },
   "_moduleAliases": {
-    "@app-core": "core"
+    "@app-core": "dist/core"
   }
 }
