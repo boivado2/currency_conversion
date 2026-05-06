@@ -1,4 +1,4 @@
-const { throwAppError, ERROR_CODE } = require('@app-core/errors');
+import { ERROR_CODE, throwAppError } from '@app-core/errors';
 
 type ConversionPayload = {
   fromCurrency?: unknown;
@@ -14,7 +14,7 @@ type ValidatedConversionPayload = {
   amount: number;
 };
 
-function parse(spec: string): string {
+export function parse(spec: string): string {
   return spec;
 }
 
@@ -47,7 +47,7 @@ function validateConversionPayload(payload: ConversionPayload): ValidatedConvers
   };
 }
 
-function validate(payload: ConversionPayload, spec: string): ValidatedConversionPayload | ConversionPayload {
+export function validate(payload: ConversionPayload, spec: string): ValidatedConversionPayload | ConversionPayload {
   if (spec === 'conversion-payload') {
     return validateConversionPayload(payload);
   }
@@ -55,9 +55,7 @@ function validate(payload: ConversionPayload, spec: string): ValidatedConversion
   return payload;
 }
 
-module.exports = {
+export default {
   parse,
   validate,
 };
-
-export {};

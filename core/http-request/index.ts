@@ -1,6 +1,7 @@
-const axios = require('axios');
-export {};
+import axios from 'axios';
 
-module.exports = axios.create({
+const httpRequest = axios.create({
   timeout: 10000,
 });
+
+export default httpRequest;

@@ -1,19 +1,19 @@
-const fs = require('fs');
-const path = require('path');
-const express = require('express');
-const { appLogger } = require('@app-core/logger');
-const { ERROR_CODE } = require('@app-core/errors');
-import type { Express, NextFunction, Request, Response } from 'express';
+import fs from 'node:fs';
+import path from 'node:path';
+import express, { type Express, type NextFunction, type Request, type Response } from 'express';
+
+import { ERROR_CODE } from '@app-core/errors';
+import { appLogger } from '@app-core/logger';
 
 type HttpMethod = 'get' | 'post' | 'put' | 'patch' | 'delete';
 
-type RequestProperties = {
+export type RequestProperties = {
   request_id?: string | string[];
   ip_address?: string;
   user_agent?: string;
 };
 
-type RequestContext = {
+export type RequestContext = {
   body: Record<string, unknown>;
   headers: Request['headers'];
   params: Request['params'];
@@ -21,26 +21,26 @@ type RequestContext = {
   properties: RequestProperties;
 };
 
-type HandlerHelpers = {
+export type HandlerHelpers = {
   http_statuses: typeof http_statuses;
 };
 
-type HandlerResult = {
+export type HandlerResult = {
   status?: number;
   data: unknown;
 };
 
-type ControllerConfig = {
+export type ControllerConfig = {
   path: string;
   method: HttpMethod;
   handler: (rc: RequestContext, helpers: HandlerHelpers) => Promise<HandlerResult>;
 };
 
-type ControllerFolderConfig = {
+export type ControllerFolderConfig = {
   path: string;
 };
 
-const http_statuses = {
+export const http_statuses = {
   HTTP_200_OK: 200,
   HTTP_201_CREATED: 201,
   HTTP_400_BAD_REQUEST: 400,
@@ -50,11 +50,11 @@ const http_statuses = {
   HTTP_500_INTERNAL_SERVER_ERROR: 500,
 };
 
-function createHandler(config: ControllerConfig): ControllerConfig {
+export function createHandler(config: ControllerConfig): ControllerConfig {
   return config;
 }
 
-function createServer(): Express {
+export function createServer(): Express {
   const app = express();
   app.use(express.json());
   app.get('/health', (req: Request, res: Response) =>
@@ -92,17 +92,18 @@ function registerController(app: Express, controller: ControllerConfig): void {
   });
 }
 
-function registerControllers(app: Express, controllerConfigs: ControllerFolderConfig[]): void {
-  controllerConfigs.forEach((config) => {
+export async function registerControllers(app: Express, controllerConfigs: ControllerFolderConfig[]): Promise<void> {
+  for (const config of controllerConfigs) {
     const absolutePath = path.resolve(config.path);
     const files = fs.readdirSync(absolutePath).filter((file: string) => file.endsWith('.js'));
 
-    files.forEach((file: string) => {
-      const controller = require(path.join(absolutePath, file));
+    for (const file of files) {
+      const controllerModule = await import(path.join(absolutePath, file));
+      const controller = controllerModule.default || controllerModule;
       registerController(app, controller);
       appLogger.info(`Registered ${controller.method.toUpperCase()} ${controller.path}`);
-    });
-  });
+    }
+  }
 
   app.use((req: Request, res: Response) => {
     res.status(http_statuses.HTTP_404_NOT_FOUND).json({
@@ -124,12 +125,3 @@ function registerControllers(app: Express, controllerConfigs: ControllerFolderCo
     });
   });
 }
-
-module.exports = {
-  createHandler,
-  createServer,
-  registerControllers,
-  http_statuses,
-};
-
-export {};

@@ -1,7 +1,3 @@
-function getCurrentDatetime(): string {
+export default function getCurrentDatetime(): string {
   return new Date().toISOString();
 }
-
-module.exports = getCurrentDatetime;
-
-export {};

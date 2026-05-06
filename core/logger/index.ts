@@ -3,7 +3,7 @@ function write(level: 'log' | 'error', message: string, meta?: unknown): void {
   console[level](`[${new Date().toISOString()}] ${message}${payload}`);
 }
 
-const appLogger = {
+export const appLogger = {
   info(message: string, meta?: unknown): void {
     write('log', message, meta);
   },
@@ -12,7 +12,7 @@ const appLogger = {
   },
 };
 
-const timeLogger = {
+export const timeLogger = {
   start(label: string): void {
     console.time(label);
   },
@@ -20,10 +20,3 @@ const timeLogger = {
     console.timeEnd(label);
   },
 };
-
-module.exports = {
-  appLogger,
-  timeLogger,
-};
-
-export {};

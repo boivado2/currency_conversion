@@ -1,11 +1,10 @@
-const { createHandler } = require('@app-core/server');
-export {};
-const createConversionService = require('../../services/conversions/create-conversion');
+import { createHandler, type HandlerHelpers, type RequestContext } from '@app-core/server';
+import createConversionService from '../../services/conversions/create-conversion';
 
-module.exports = createHandler({
+export default createHandler({
   path: '/conversions',
   method: 'post',
-  async handler(rc: { body: Record<string, unknown>; properties: Record<string, unknown> }, helpers: { http_statuses: Record<string, number> }) {
+  async handler(rc: RequestContext, helpers: HandlerHelpers) {
     const payload = {
       ...rc.body,
       requestMeta: rc.properties,
@@ -13,7 +12,7 @@ module.exports = createHandler({
 
     const response = await createConversionService(payload);
     return {
-      status: helpers.http_statuses.HTTP_201_CREATED as number,
+      status: helpers.http_statuses.HTTP_201_CREATED,
       data: response,
     };
   },

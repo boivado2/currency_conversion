@@ -1,5 +1,4 @@
-const mongoose = require('mongoose');
-import type { InferSchemaType } from 'mongoose';
+import mongoose, { type InferSchemaType } from 'mongoose';
 
 const conversionSchema = new mongoose.Schema(
   {
@@ -42,4 +41,6 @@ const conversionSchema = new mongoose.Schema(
 
 export type Conversion = InferSchemaType<typeof conversionSchema>;
 
-module.exports = mongoose.model('Conversion', conversionSchema);
+const ConversionModel = mongoose.model('Conversion', conversionSchema);
+
+export default ConversionModel;

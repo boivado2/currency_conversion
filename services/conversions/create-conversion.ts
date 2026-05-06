@@ -1,7 +1,9 @@
-const validator = require('@app-core/validator');
-export {};
-const { throwAppError, ERROR_CODE } = require('@app-core/errors');
-const ConversionMessages = require('@app-core/messages/conversions');
+import { ERROR_CODE, throwAppError } from '@app-core/errors';
+import ConversionMessages from '@app-core/messages/conversions';
+import validator from '@app-core/validator';
+
+import conversionRepository from '../../repositories/conversions/conversion-repository';
+import getCurrencyRates from '../../proxies/exchange-rates/get-currency-rates';
 
 const parsedSpec = validator.parse('conversion-payload');
 
@@ -67,9 +69,9 @@ function findTargetRate(rates: CurrencyRate[], targetCurrency: string): Currency
   return rates.find((rate) => rate.currency && rate.currency.toUpperCase() === targetCurrency);
 }
 
-function buildCreateConversionService(dependencies: CreateConversionDependencies = {}) {
-  const repository = dependencies.repository || require('../../repositories/conversions/conversion-repository');
-  const ratesProxy = dependencies.ratesProxy || require('../../proxies/exchange-rates/get-currency-rates');
+export function buildCreateConversionService(dependencies: CreateConversionDependencies = {}) {
+  const repository = dependencies.repository || conversionRepository;
+  const ratesProxy = dependencies.ratesProxy || getCurrencyRates;
 
   return async function createConversion(serviceData: ConversionServiceData): Promise<ConversionResponse> {
     const data = validator.validate(serviceData, parsedSpec) as ValidatedConversionData;
@@ -116,6 +118,8 @@ async function createConversion(serviceData: ConversionServiceData): Promise<Con
   return buildCreateConversionService()(serviceData);
 }
 
-createConversion.build = buildCreateConversionService;
+const createConversionWithBuilder = Object.assign(createConversion, {
+  build: buildCreateConversionService,
+});
 
-module.exports = createConversion;
+export default createConversionWithBuilder;

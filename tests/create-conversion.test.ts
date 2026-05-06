@@ -1,8 +1,17 @@
-require('./helpers/register-core-alias');
-export {};
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const createConversionService = require('../services/conversions/create-conversion');
+import 'module-alias/register';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import createConversionService from '../services/conversions/create-conversion';
+
+type CreateConversionData = {
+  fromCurrency: string;
+  toCurrency: string;
+  amount: number;
+  exchangeRate: number;
+  convertedAmount: number;
+  requestMeta: Record<string, unknown>;
+};
 
 test('createConversion converts and stores a successful request', async () => {
   const createdAt = new Date('2026-05-04T10:30:00.000Z');
@@ -16,7 +25,7 @@ test('createConversion converts and stores a successful request', async () => {
       },
     ],
     repository: {
-      async createConversion(data: Record<string, unknown>) {
+      async createConversion(data: CreateConversionData) {
         savedRecords.push(data);
         return {
           ...data,

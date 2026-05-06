@@ -1,7 +1,6 @@
-const httpRequest = require('@app-core/http-request');
-export {};
-const { throwAppError, ERROR_CODE } = require('@app-core/errors');
-const ConversionMessages = require('@app-core/messages/conversions');
+import { ERROR_CODE, throwAppError } from '@app-core/errors';
+import httpRequest from '@app-core/http-request';
+import ConversionMessages from '@app-core/messages/conversions';
 
 type CurrencyRate = {
   type?: string;
@@ -31,13 +30,17 @@ const MOCK_RATES: CurrencyRate[] = [
   },
 ];
 
-async function getCurrencyRates(): Promise<CurrencyRate[]> {
+export default async function getCurrencyRates(): Promise<CurrencyRate[]> {
   if (process.env.EXCHANGE_RATE_MODE === 'mock') {
     return MOCK_RATES;
   }
 
   try {
     const url = process.env.EXCHANGE_RATE_API_URL;
+    if (!url) {
+      throwAppError(ConversionMessages.RATE_API_FAILURE, ERROR_CODE.DEPENDENCYERR);
+    }
+
     const response = await httpRequest.get(url);
     return response.data.data || [];
   } catch (error: unknown) {
@@ -45,5 +48,3 @@ async function getCurrencyRates(): Promise<CurrencyRate[]> {
     throw error;
   }
 }
-
-module.exports = getCurrencyRates;

@@ -1,19 +1,18 @@
-require('module-alias/register');
-require('dotenv').config();
-export {};
-const path = require('node:path');
+import 'module-alias/register';
+import 'dotenv/config';
+import path from 'node:path';
 
-const { createServer, registerControllers } = require('@app-core/server');
-const { connectDatabase } = require('@app-core/database');
-const { appLogger } = require('@app-core/logger');
+import { connectDatabase } from '@app-core/database';
+import { appLogger } from '@app-core/logger';
+import { createServer, registerControllers } from '@app-core/server';
 
 const CONTROLLER_CONFIGS = [{ path: path.join(__dirname, 'controllers/conversions') }];
 
-async function startApp() {
+export async function startApp(): Promise<void> {
   await connectDatabase(process.env.MONGODB_URI);
 
   const app = createServer();
-  registerControllers(app, CONTROLLER_CONFIGS);
+  await registerControllers(app, CONTROLLER_CONFIGS);
 
   const port = Number(process.env.PORT || 8811);
   app.listen(port, () => {
@@ -27,5 +26,3 @@ if (require.main === module) {
     process.exit(1);
   });
 }
-
-module.exports = { startApp };

@@ -4,6 +4,4 @@ const ConversionMessages = {
   RATE_API_FAILURE: 'Unable to fetch exchange rates',
 } as const;
 
-module.exports = ConversionMessages;
-
-export {};
+export default ConversionMessages;

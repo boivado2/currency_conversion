@@ -1,5 +1,4 @@
-const ConversionModel = require('../../models/conversion');
-export {};
+import ConversionModel from '../../models/conversion';
 
 type CreateConversionData = {
   fromCurrency: string;
@@ -15,11 +14,11 @@ type SavedConversion = CreateConversionData & {
   updatedAt?: Date;
 };
 
-async function createConversion(data: CreateConversionData): Promise<SavedConversion> {
+export async function createConversion(data: CreateConversionData): Promise<SavedConversion> {
   const conversion = await ConversionModel.create(data);
   return conversion.toObject();
 }
 
-module.exports = {
+export default {
   createConversion,
 };

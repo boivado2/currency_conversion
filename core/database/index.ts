@@ -1,8 +1,7 @@
-const mongoose = require('mongoose');
-export {};
-const { appLogger } = require('@app-core/logger');
+import mongoose from 'mongoose';
+import { appLogger } from '@app-core/logger';
 
-async function connectDatabase(uri?: string) {
+export async function connectDatabase(uri?: string): Promise<typeof mongoose.connection | null> {
   if (!uri) {
     appLogger.info('MONGODB_URI is not set; database connection skipped');
     return null;
@@ -13,7 +12,3 @@ async function connectDatabase(uri?: string) {
   appLogger.info('Database connected');
   return mongoose.connection;
 }
-
-module.exports = {
-  connectDatabase,
-};
